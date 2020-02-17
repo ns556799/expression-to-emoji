@@ -39,5 +39,35 @@ video.addEventListener("play", () => {
 				? +key
 				: max
 		})
+
+		const obj = detections[0].expressions
+		const exp = Object.keys(obj).reduce((a, b) => obj[a] > obj[b] ? a : b);
+		console.log(obj)
+
+		switch (exp) {
+			case 'neutral':
+				emojiContainer.innerHTML = '😐'
+				return
+			case 'happy':
+				emojiContainer.innerHTML = '😀'
+				return
+			case 'sad':
+				emojiContainer.innerHTML = '😥'
+				return
+			case 'angry':
+				emojiContainer.innerHTML = '😡 '
+				return
+			case 'fearful':
+				emojiContainer.innerHTML = '😧 '
+				return
+			case 'disgusted':
+				emojiContainer.innerHTML = '🥴 '
+				return
+			case 'surprised':
+				emojiContainer.innerHTML = '😲 '
+				return
+		}
+
 	}, 200)
+	
 })
