@@ -32,7 +32,7 @@ video.addEventListener("play", () => {
 		canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height)
 		faceapi.draw.drawDetections(canvas, resizeDetections)
 		faceapi.draw.drawFaceLandmarks(canvas, resizeDetections)
-		faceapi.draw.drawFaceExpressions(canvas, resizeDetections)
+		// faceapi.draw.drawFaceExpressions(canvas, resizeDetections)
 
 		var max = Object.keys(detections[0].expressions).reduce(function(max, key) {
 			return max === undefined || detections[0].expressions[key] > detections[0].expressions[max]
@@ -42,8 +42,6 @@ video.addEventListener("play", () => {
 
 		const obj = detections[0].expressions
 		const exp = Object.keys(obj).reduce((a, b) => obj[a] > obj[b] ? a : b);
-		console.log(obj)
-
 		switch (exp) {
 			case 'neutral':
 				emojiContainer.innerHTML = '😐'
