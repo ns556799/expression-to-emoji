@@ -1,71 +1,65 @@
 const video = document.getElementById("video")
-const emojiContainer = document.querySelector('#emojiContainer')
+const emojiContainer = document.getElementById("emojiContainer")
+const startButton = document.getElementById("startButton")
+const statusText = document.getElementById("status")
 
-Promise.all([
-	faceapi.nets.tinyFaceDetector.loadFromUri("../models"),
-	faceapi.nets.faceLandmark68Net.loadFromUri("../models"),
-	faceapi.nets.faceRecognitionNet.loadFromUri("../models"),
-	faceapi.nets.faceExpressionNet.loadFromUri("../models")
-]).then(startVideo)
-
-function startVideo() {
-	navigator.getUserMedia(
-		{
-			video: {}
-		},
-		stream => (video.srcObject = stream),
-		err => console.error(err)
-	)
+const emojis = {
+	neutral: "😐",
+	happy: "😀",
+	sad: "😥",
+	angry: "😡",
+	fearful: "😧",
+	disgusted: "🥴",
+	surprised: "😲"
 }
+
+startButton.addEventListener("click", async () => {
+	startButton.disabled = true
+	statusText.textContent = "Loading models…"
+	try {
+		await Promise.all([
+			faceapi.nets.tinyFaceDetector.loadFromUri("./models"),
+			faceapi.nets.faceLandmark68Net.loadFromUri("./models"),
+			faceapi.nets.faceExpressionNet.loadFromUri("./models")
+		])
+		video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true })
+		startButton.hidden = true
+		statusText.textContent = ""
+	} catch (err) {
+		console.error(err)
+		statusText.textContent = err.name === "NotAllowedError"
+			? "Camera access was blocked. Allow it and try again."
+			: "Couldn't start the demo. Check your camera and connection."
+		startButton.disabled = false
+	}
+})
 
 video.addEventListener("play", () => {
 	const canvas = faceapi.createCanvasFromMedia(video)
 	document.body.append(canvas)
 	const displaySize = { width: video.width, height: video.height }
 	faceapi.matchDimensions(canvas, displaySize)
-	setInterval(async () => {
+
+	async function detect() {
 		const detections = await faceapi
 			.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions())
 			.withFaceLandmarks()
 			.withFaceExpressions()
-		const resizeDetections = faceapi.resizeResults(detections, displaySize)
+		const resizedDetections = faceapi.resizeResults(detections, displaySize)
 		canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height)
-		faceapi.draw.drawDetections(canvas, resizeDetections)
-		faceapi.draw.drawFaceLandmarks(canvas, resizeDetections)
-		// faceapi.draw.drawFaceExpressions(canvas, resizeDetections)
+		faceapi.draw.drawDetections(canvas, resizedDetections)
+		faceapi.draw.drawFaceLandmarks(canvas, resizedDetections)
 
-		var max = Object.keys(detections[0].expressions).reduce(function(max, key) {
-			return max === undefined || detections[0].expressions[key] > detections[0].expressions[max]
-				? +key
-				: max
-		})
-
-		const obj = detections[0].expressions
-		const exp = Object.keys(obj).reduce((a, b) => obj[a] > obj[b] ? a : b);
-		switch (exp) {
-			case 'neutral':
-				emojiContainer.innerHTML = '😐'
-				return
-			case 'happy':
-				emojiContainer.innerHTML = '😀'
-				return
-			case 'sad':
-				emojiContainer.innerHTML = '😥'
-				return
-			case 'angry':
-				emojiContainer.innerHTML = '😡 '
-				return
-			case 'fearful':
-				emojiContainer.innerHTML = '😧 '
-				return
-			case 'disgusted':
-				emojiContainer.innerHTML = '🥴 '
-				return
-			case 'surprised':
-				emojiContainer.innerHTML = '😲 '
-				return
+		if (detections.length === 0) {
+			emojiContainer.textContent = ""
+			statusText.textContent = "No face found"
+		} else {
+			const scores = detections[0].expressions
+			const expression = Object.keys(emojis).reduce((a, b) => scores[a] > scores[b] ? a : b)
+			emojiContainer.textContent = emojis[expression]
+			statusText.textContent = ""
 		}
-
-	}, 200)
-	
-})
+		setTimeout(detect, 200)
+	}
+	detect()
+}, { once: true })

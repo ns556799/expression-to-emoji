@@ -1,6 +1,9 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 	<head>
 		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Facial expression to emoji</title>
 		<style>
 			body {
 				margin: 0;
@@ -15,6 +18,13 @@
 			canvas {
 				position: absolute;
 			}
+			#controls {
+				position: absolute;
+				top: 16px;
+				text-align: center;
+				font-family: sans-serif;
+				z-index: 1;
+			}
 			#emojiContainer {
 				height: 100px;
 				width: 100px;
@@ -25,12 +35,16 @@
 			}
 		</style>
 		<script src="./js/face-api.min.js"></script>
-		<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.15/lodash.min.js"></script>
 		<script defer src="./js/script.js"></script>
 	</head>
 
 	<body>
-		<video id="video" width="720" height="560" autoplay muted></video>
+		<div id="controls">
+			<button id="startButton">Start camera</button>
+			<p>Video is processed on your device and never uploaded.</p>
+			<p id="status" role="status"></p>
+		</div>
+		<video id="video" width="720" height="560" autoplay muted playsinline></video>
 		<div id="emojiContainer">
 
 		</div>	
